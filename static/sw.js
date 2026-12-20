@@ -1,5 +1,6 @@
-const CACHE_NAME = "evrak-ai-v2";
-const APP_SHELL = ["/", "/records", "/static/manifest.webmanifest", "/static/icon.svg"];
+// Yalnizca /static altindaki dosyalar onbellege alinir; musteri verisi cihazda saklanmaz.
+const CACHE_NAME = "evrak-ai-v3";
+const APP_SHELL = ["/static/manifest.webmanifest", "/static/icon.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -29,16 +30,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (event.request.mode === "navigate") {
-    event.respondWith(
-      fetch(event.request)
-        .then((response) => {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          return response;
-        })
-        .catch(() => caches.match(event.request).then((cached) => cached || caches.match("/")))
-    );
+  if (!requestUrl.pathname.startsWith("/static/")) {
     return;
   }
 
